@@ -1,0 +1,52 @@
+[
+  {
+    "name": "python-single",
+    "request": {
+      "language": "python",
+      "sourceCode": "print(int(input()) + 1)",
+      "timeoutMs": 5000,
+      "stdin": "41\n"
+    }
+  },
+  {
+    "name": "python-batch",
+    "request": {
+      "language": "python",
+      "sourceCode": "print(int(input()) * 2)",
+      "timeoutMs": 5000,
+      "stdins": [
+        "3\n",
+        "-2\n",
+        "0\n"
+      ]
+    }
+  },
+  {
+    "name": "cpp-batch",
+    "request": {
+      "language": "cpp",
+      "sourceCode": "#include <iostream>\nint main(){int a,b; std::cin >> a >> b; std::cout << a+b << '\\n';}",
+      "timeoutMs": 5000,
+      "stdins": [
+        "2 5\n",
+        "-3 4\n"
+      ]
+    }
+  },
+  {
+    "name": "java-single",
+    "request": {
+      "language": "java",
+      "sourceCode": "public class Main { public static void main(String[] args) { System.out.println(42); } }",
+      "timeoutMs": 5000
+    }
+  },
+  {
+    "name": "c-single",
+    "request": {
+      "language": "c",
+      "sourceCode": "#include <stdio.h>\nint main(void){ puts(\"ready\"); return 0; }",
+      "timeoutMs": 5000
+    }
+  }
+]
