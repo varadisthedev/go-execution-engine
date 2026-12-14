@@ -1,0 +1,52 @@
+name: "🌱 Good First Issue: Add Structured Logging"
+description: Replace standard log package with structured logging (slog/zap)
+title: "[Good First Issue] Add structured logging"
+labels: ["good first issue", "enhancement", "observability"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Add Structured Logging
+
+        **Difficulty:** Easy | **Estimated Time:** 3-5 hours
+
+        ### Context
+        The project currently uses Go's standard `log` package. Structured logging would enable:
+        - JSON output for log aggregation
+        - Log levels (debug, info, warn, error)
+        - Structured fields for querying
+        - Request tracing with correlation IDs
+
+        ### Tasks
+        - [ ] Choose logging library: `slog` (stdlib, Go 1.21+) or `zap`/`zerolog`
+        - [ ] Create logger instance in `cmd/executor/main.go`
+        - [ ] Replace `log.Printf` calls throughout codebase
+        - [ ] Add log level configuration via env var
+        - [ ] Add request ID to log context
+        - [ ] Update Dockerfile if needed (for zap/zerolog)
+
+        ### Files to Update
+        - `cmd/executor/main.go` - Main entry point
+        - `internal/api/server.go` - HTTP handlers
+        - `internal/engine/docker.go` - Sandbox operations
+        - `internal/engine/cache.go` - Cache operations
+
+        ### Example Migration
+        ```go
+        // Before
+        log.Printf("Grovix engine listening on %s", server.Addr)
+
+        // After (slog)
+        slog.Info("server started", "addr", server.Addr, "version", version)
+        ```
+
+        ### Acceptance Criteria
+        - [ ] All log output is structured JSON
+        - [ ] Log level configurable via `LOG_LEVEL` env var
+        - [ ] Request ID propagated through request context
+        - [ ] No `log.Printf` calls remain
+        - [ ] Tests pass
+
+        ### Resources
+        - [Go slog documentation](https://pkg.go.dev/log/slog)
+        - [Current log usage](grep -r "log\." --include="*.go" .)

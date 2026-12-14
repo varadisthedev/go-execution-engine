@@ -66,13 +66,13 @@ func New(config Config, executor Executor) http.Handler {
 		config.HardMaxTimeoutMs = 15000
 	}
 	s := &server{
-		config: config,
+		config:   config,
 		executor: executor,
 		queue: queue{stats: queueStats{
 			MaxConcurrent: config.MaxConcurrent,
-			MaxQueue: config.MaxQueue,
+			MaxQueue:      config.MaxQueue,
 		}},
-		key: sha256.Sum256([]byte(config.APIKey)),
+		key:     sha256.Sum256([]byte(config.APIKey)),
 		started: time.Now(),
 	}
 	mux := http.NewServeMux()
@@ -221,7 +221,7 @@ func (s *server) healthDetails(w http.ResponseWriter, r *http.Request) {
 	body["toolchains"] = toolchains
 	body["execution"] = s.queue.snapshot()
 	body["metrics"] = map[string]any{
-		"admitted": s.admitted.Load(),
+		"admitted":    s.admitted.Load(),
 		"queueWaitMs": s.queueWaitNanos.Load() / uint64(time.Millisecond),
 	}
 	status := http.StatusOK

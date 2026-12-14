@@ -1,0 +1,73 @@
+name: "✨ Feature Request"
+description: Suggest a new feature or enhancement
+title: "[Feature]: "
+labels: ["enhancement", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting a feature! Please describe your idea below.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: "Problem Statement"
+      description: What problem does this feature solve? What use case does it enable?
+      placeholder: Currently, the engine only supports 5 languages. Adding Rust would allow...
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: "Proposed Solution"
+      description: Describe your proposed solution or API
+      placeholder: Add Rust support by adding a new entry to the languages map in cmd/runner/main.go...
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: "Alternatives Considered"
+      description: Other solutions you've considered
+      placeholder: Could also use a WASM-based runner...
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: "Component"
+      options:
+        - "API Server (cmd/executor)"
+        - "Execution Engine (internal/engine)"
+        - "Sandbox Runner (cmd/runner)"
+        - "Queue/Concurrency (internal/api/queue.go)"
+        - "Compilation Cache (internal/engine/cache.go)"
+        - "Docker Integration"
+        - "Replay Tool (cmd/replay)"
+        - "Observability/Metrics"
+        - "Documentation"
+        - "CI/CD"
+        - "Other"
+
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: "Estimated Difficulty"
+      options:
+        - "Easy (Good First Issue) - Few hours"
+        - "Medium - Few days"
+        - "Hard - Week or more"
+        - "Not sure"
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: "Checklist"
+      options:
+        - label: I have searched existing issues/PRs for similar requests
+          required: true
+        - label: This aligns with the project's goals and scope
+          required: true
+        - label: I'm willing to implement this (or help with implementation)
+          required: false

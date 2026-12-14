@@ -22,10 +22,10 @@ func TestDockerToolchains(t *testing.T) {
 	}
 
 	programs := map[string]string{
-		"c": "#include <stdio.h>\nint main(void) { int n; if (scanf(\"%d\", &n) != 1) return 1; printf(\"%d\\n\", n * 2); }",
-		"cpp": "#include <iostream>\nint main() { int n; if (!(std::cin >> n)) return 1; std::cout << n * 2 << '\\n'; }",
-		"java": "import java.util.Scanner; public class Main { public static void main(String[] args) { System.out.println(new Scanner(System.in).nextInt() * 2); } }",
-		"python": "print(int(input()) * 2)",
+		"c":          "#include <stdio.h>\nint main(void) { int n; if (scanf(\"%d\", &n) != 1) return 1; printf(\"%d\\n\", n * 2); }",
+		"cpp":        "#include <iostream>\nint main() { int n; if (!(std::cin >> n)) return 1; std::cout << n * 2 << '\\n'; }",
+		"java":       "import java.util.Scanner; public class Main { public static void main(String[] args) { System.out.println(new Scanner(System.in).nextInt() * 2); } }",
+		"python":     "print(int(input()) * 2)",
 		"javascript": "console.log(Number(require('node:fs').readFileSync(0, 'utf8').trim()) * 2)",
 	}
 

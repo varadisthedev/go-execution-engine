@@ -48,17 +48,17 @@ func main() {
 	server := &http.Server{
 		Addr: setting("LISTEN_ADDR", "127.0.0.1:"+setting("PORT", "3000")),
 		Handler: api.New(api.Config{
-			APIKey: key,
-			MaxConcurrent: number("MAX_CONCURRENT_EXECUTIONS", max(1, runtime.NumCPU()-1), 1),
-			MaxQueue: number("MAX_QUEUE_SIZE", 16, 0),
-			MaxBatch: number("MAX_BATCH_RUNS", 50, 1),
+			APIKey:           key,
+			MaxConcurrent:    number("MAX_CONCURRENT_EXECUTIONS", max(1, runtime.NumCPU()-1), 1),
+			MaxQueue:         number("MAX_QUEUE_SIZE", 16, 0),
+			MaxBatch:         number("MAX_BATCH_RUNS", 50, 1),
 			DefaultTimeoutMs: number("DEFAULT_TIMEOUT_MS", 5000, 1),
 			HardMaxTimeoutMs: number("HARD_MAX_TIMEOUT_MS", 15000, 1),
-			Version: "0.1.0",
+			Version:          "0.1.0",
 		}, executor),
-		ReadHeaderTimeout: 5*time.Second,
-		ReadTimeout: 15*time.Second,
-		IdleTimeout: 30*time.Second,
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       15 * time.Second,
+		IdleTimeout:       30 * time.Second,
 	}
 	done := make(chan error, 1)
 	go func() {

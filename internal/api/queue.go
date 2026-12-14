@@ -10,17 +10,17 @@ import (
 var errBusy = errors.New("Server busy, try again shortly")
 
 type queueStats struct {
-	Active        int   `json:"active"`
-	Queued        int   `json:"queued"`
-	MaxConcurrent int   `json:"maxConcurrent"`
-	MaxQueue      int   `json:"maxQueue"`
+	Active        int    `json:"active"`
+	Queued        int    `json:"queued"`
+	MaxConcurrent int    `json:"maxConcurrent"`
+	MaxQueue      int    `json:"maxQueue"`
 	Rejected      uint64 `json:"rejected"`
 }
 
 type queue struct {
-	mu            sync.Mutex
-	stats         queueStats
-	waiting       list.List
+	mu      sync.Mutex
+	stats   queueStats
+	waiting list.List
 }
 
 type waiter struct {

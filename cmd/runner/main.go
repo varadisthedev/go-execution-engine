@@ -22,15 +22,15 @@ import (
 const artifactLimit = 12 << 20
 
 type language struct {
-	source string
+	source       string
 	compile, run []string
 }
 
 var languages = map[string]language{
-	"c": {"main.c", []string{"gcc", "-O2", "main.c", "-o", "program", "-lm"}, []string{"./program"}},
-	"cpp": {"main.cpp", []string{"g++", "-O2", "-std=c++17", "main.cpp", "-o", "program"}, []string{"./program"}},
-	"java": {"Main.java", []string{"javac", "-proc:none", "--release", "17", "Main.java"}, []string{"java", "-Xmx256m", "-Xss512k", "-cp", ".", "Main"}},
-	"python": {"main.py", nil, []string{"python3", "main.py"}},
+	"c":          {"main.c", []string{"gcc", "-O2", "main.c", "-o", "program", "-lm"}, []string{"./program"}},
+	"cpp":        {"main.cpp", []string{"g++", "-O2", "-std=c++17", "main.cpp", "-o", "program"}, []string{"./program"}},
+	"java":       {"Main.java", []string{"javac", "-proc:none", "--release", "17", "Main.java"}, []string{"java", "-Xmx256m", "-Xss512k", "-cp", ".", "Main"}},
+	"python":     {"main.py", nil, []string{"python3", "main.py"}},
 	"javascript": {"main.js", nil, []string{"node", "main.js"}},
 }
 
@@ -118,16 +118,16 @@ func execute(job engine.Job) (engine.Outcome, error) {
 
 type outputBuffer struct {
 	buffer bytes.Buffer
-	limit int
+	limit  int
 }
 
-func (b *outputBuffer) Write(p []byte) (int,error) {
+func (b *outputBuffer) Write(p []byte) (int, error) {
 	size := len(p)
 	if remaining := b.limit - b.buffer.Len(); len(p) > remaining {
 		p = p[:remaining]
 	}
 	_, _ = b.buffer.Write(p)
-	return size,nil
+	return size, nil
 }
 
 func run(job engine.Job, args []string) (engine.Result, error) {
@@ -138,7 +138,7 @@ func run(job engine.Job, args []string) (engine.Result, error) {
 	cmd.Env = []string{"PATH=/usr/local/bin:/usr/bin:/bin", "HOME=/tmp", "TMPDIR=/tmp", "LANG=C.UTF-8"}
 	cmd.Stdin = strings.NewReader(job.Stdin)
 	cmd.SysProcAttr = &syscall.SysProcAttr{
-		Setpgid: true,
+		Setpgid:    true,
 		Credential: &syscall.Credential{Uid: 65534, Gid: 65534, NoSetGroups: true},
 	}
 	cmd.Cancel = func() error {
@@ -148,7 +148,7 @@ func run(job engine.Job, args []string) (engine.Result, error) {
 		}
 		return err
 	}
-	cmd.WaitDelay = 200*time.Millisecond
+	cmd.WaitDelay = 200 * time.Millisecond
 	stdout, stderr := &outputBuffer{limit: job.OutputBytes}, &outputBuffer{limit: job.OutputBytes}
 	cmd.Stdout, cmd.Stderr = stdout, stderr
 	start := time.Now()
@@ -171,7 +171,7 @@ func run(job engine.Job, args []string) (engine.Result, error) {
 	if code >= 0 {
 		result.ExitCode = &code
 	}
-	return result,nil
+	return result, nil
 }
 
 func validArtifact(language, name string) bool {
@@ -232,6 +232,3 @@ func readArtifact(path string, limit int) ([]byte, error) {
 	}
 	return data, err
 }
-
-
-

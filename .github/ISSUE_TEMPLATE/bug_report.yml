@@ -1,0 +1,102 @@
+name: "🐛 Bug Report"
+description: Report a bug or unexpected behavior
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting a bug! Please fill out the sections below to help us understand and fix the issue.
+
+  - type: textarea
+    id: description
+    attributes:
+      label: "Description"
+      description: A clear and concise description of the bug
+      placeholder: When I execute Python code with a large output...
+    validations:
+      required: true
+
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: "Steps to Reproduce"
+      description: Steps to reproduce the behavior
+      placeholder: |
+        1. Start the engine with `go run ./cmd/executor`
+        2. Send POST request with...
+        3. Observe...
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: "Expected Behavior"
+      description: What you expected to happen
+      placeholder: The engine should return...
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: "Actual Behavior"
+      description: What actually happened
+      placeholder: The engine returned 500 with...
+    validations:
+      required: true
+
+  - type: dropdown
+    id: component
+    attributes:
+      label: "Component"
+      description: Which component is affected?
+      options:
+        - "API Server (cmd/executor)"
+        - "Execution Engine (internal/engine)"
+        - "Sandbox Runner (cmd/runner)"
+        - "Queue/Concurrency (internal/api/queue.go)"
+        - "Compilation Cache (internal/engine/cache.go)"
+        - "Docker Integration"
+        - "Replay Tool (cmd/replay)"
+        - "Documentation"
+        - "Other"
+    validations:
+      required: true
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: "Environment"
+      description: Your environment details
+      placeholder: |
+        - OS: Ubuntu 22.04 / Windows 11 / macOS
+        - Go version: `go version`
+        - Docker version: `docker --version`
+        - Sandbox image: `grovix-runner:local` or custom
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: "Logs / Error Output"
+      description: Relevant log output or error messages
+      render: shell
+      placeholder: |
+        $ go run ./cmd/executor
+        2024/01/15 10:30:00 Grovix engine listening on 127.0.0.1:3000
+        ERROR: ...
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: "Checklist"
+      options:
+        - label: I have searched existing issues for duplicates
+          required: true
+        - label: I have tested with the latest main branch
+          required: true
+        - label: I can provide a minimal reproduction case
+          required: false

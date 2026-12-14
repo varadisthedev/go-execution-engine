@@ -194,7 +194,7 @@ func run() error {
 	if err := json.Unmarshal(raw, &fixtures); err != nil {
 		return err
 	}
-	if len(fixtures) == 0 || len(fixtures) > 100000/ *repeat {
+	if len(fixtures) == 0 || len(fixtures) > 100000 / *repeat {
 		return errors.New("total replay count must be between 1 and 100000")
 	}
 	for _, item := range fixtures {
@@ -246,4 +246,3 @@ func main() {
 		os.Exit(1)
 	}
 }
-

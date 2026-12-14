@@ -1,0 +1,57 @@
+name: "🌱 Good First Issue: Add Language Support"
+description: Add support for a new programming language (Go, Rust, TypeScript, etc.)
+title: "[Good First Issue] Add {language} language support"
+labels: ["good first issue", "enhancement", "language-support"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Add {language} Language Support
+
+        **Difficulty:** Easy | **Estimated Time:** 2-4 hours
+
+        ### Context
+        The engine currently supports C, C++, Java, Python, and JavaScript. Adding a new language involves:
+        1. Adding the language to the runner's language map
+        2. Installing the toolchain in the Dockerfile
+        3. Adding integration tests
+
+        ### Tasks
+        - [ ] Add language entry to `cmd/runner/main.go` languages map
+        - [ ] Add toolchain installation to `Dockerfile`
+        - [ ] Add test case to `integration/docker_test.go`
+        - [ ] Add fixture to `cmd/replay/fixtures.json`
+        - [ ] Update README.md language list
+        - [ ] Run integration tests to verify
+
+        ### Language-Specific Notes
+
+        #### Go
+        - Source file: `main.go`
+        - Compile: `go build -o program main.go`
+        - Run: `./program`
+        - Dockerfile: `golang:1.23-bookworm` (already in build stage)
+
+        #### Rust
+        - Source file: `main.rs`
+        - Compile: `rustc -O main.rs -o program`
+        - Run: `./program`
+        - Dockerfile: Add `rustc` and `cargo` installation
+
+        #### TypeScript
+        - Source file: `main.ts`
+        - Compile: `tsc main.ts`
+        - Run: `node main.js`
+        - Dockerfile: Add `typescript` npm package
+
+        ### Acceptance Criteria
+        - [ ] Single execution works
+        - [ ] Batch execution works (ordered results)
+        - [ ] Compilation errors returned properly
+        - [ ] Timeout handling works
+        - [ ] Integration tests pass
+
+        ### Resources
+        - [Runner implementation](cmd/runner/main.go:29)
+        - [Dockerfile](Dockerfile:9)
+        - [Integration test](integration/docker_test.go:24)

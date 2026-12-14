@@ -1,0 +1,65 @@
+name: "📋 Medium Issue: Queue Priority Lanes"
+description: Implement priority queues for interactive vs batch workloads
+title: "[Medium] Implement queue priority lanes"
+labels: ["medium", "enhancement", "queue", "performance"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Implement Queue Priority Lanes
+
+        **Difficulty:** Medium | **Estimated Time:** 1-2 weeks
+
+        ### Context
+        Currently all requests share a single FIFO queue. This causes interactive (single-run) requests to wait behind large batch jobs. Priority lanes would separate:
+        - **Interactive lane** - Single executions, low latency priority
+        - **Batch lane** - Multi-case batches, throughput optimized
+
+        ### Tasks
+        - [ ] Design priority queue data structure in `internal/api/queue.go`
+        - [ ] Add priority field to execute request (header or body)
+        - [ ] Implement lane-aware acquisition/release
+        - [ ] Configure separate limits per lane (env vars)
+        - [ ] Add metrics per lane
+        - [ ] Update replay tool to test priority behavior
+        - [ ] Document in README and API reference
+
+        ### Design Considerations
+
+        ```go
+        type Priority int
+        const (
+            PriorityInteractive Priority = iota
+            PriorityBatch
+        )
+
+        type queue struct {
+            mu sync.Mutex
+            lanes map[Priority]*lane
+        }
+
+        type lane struct {
+            stats queueStats
+            waiting list.List
+        }
+        ```
+
+        ### Configuration
+        ```bash
+        MAX_CONCURRENT_INTERACTIVE=4
+        MAX_QUEUE_INTERACTIVE=8
+        MAX_CONCURRENT_BATCH=2
+        MAX_QUEUE_BATCH=32
+        ```
+
+        ### Acceptance Criteria
+        - [ ] Interactive requests don't wait behind batch jobs
+        - [ ] Configurable limits per lane
+        - [ ] Metrics show lane-specific stats
+        - [ ] Backward compatible (default to single lane)
+        - [ ] Integration tests cover priority scenarios
+        - [ ] No starvation of batch lane
+
+        ### Resources
+        - [Current queue implementation](internal/api/queue.go)
+        - [HTTP handler](internal/api/server.go:104)

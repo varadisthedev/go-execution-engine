@@ -14,7 +14,7 @@ import (
 )
 
 type fakeExecutor struct {
-	run func(engine.Request) engine.Response
+	run        func(engine.Request) engine.Response
 	probeError error
 }
 

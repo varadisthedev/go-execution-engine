@@ -2,7 +2,7 @@ package engine
 
 import (
 	"context"
- "errors"
+	"errors"
 	"sync"
 	"time"
 )
@@ -13,20 +13,20 @@ const cacheTTL = 15 * time.Minute
 type cacheEntry struct {
 	result Outcome
 	access time.Time
-	size int
+	size   int
 }
 
 type compileCall struct {
-	done chan struct{}
+	done   chan struct{}
 	result Outcome
-	err error
+	err    error
 }
 
 type artifactCache struct {
-	mu sync.Mutex
+	mu      sync.Mutex
 	entries map[[32]byte]cacheEntry
 	pending map[[32]byte]*compileCall
-	bytes int
+	bytes   int
 }
 
 func (c *artifactCache) get(ctx context.Context, key [32]byte, compile func() (Outcome, error)) (Outcome, bool, error) {
@@ -62,7 +62,7 @@ func (c *artifactCache) get(ctx context.Context, key [32]byte, compile func() (O
 	c.pending[key] = call
 	c.mu.Unlock()
 	call.result, call.err = compile()
-	
+
 	c.mu.Lock()
 	delete(c.pending, key)
 	defer c.mu.Unlock()
@@ -81,7 +81,7 @@ func (c *artifactCache) store(key [32]byte, result Outcome) {
 	if size > cacheCapacity {
 		return
 	}
-	for c.bytes + size > cacheCapacity || len(c.entries) >= 512 {
+	for c.bytes+size > cacheCapacity || len(c.entries) >= 512 {
 		var oldestKey [32]byte
 		var oldest time.Time
 		for id, entry := range c.entries {
@@ -96,5 +96,3 @@ func (c *artifactCache) store(key [32]byte, result Outcome) {
 	c.entries[key] = cacheEntry{result: result, access: time.Now(), size: size}
 	c.bytes += size
 }
-
-

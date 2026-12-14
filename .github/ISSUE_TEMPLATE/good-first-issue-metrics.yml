@@ -1,0 +1,72 @@
+name: "🌱 Good First Issue: Add Prometheus Metrics"
+description: Add Prometheus metrics endpoint for monitoring
+title: "[Good First Issue] Add Prometheus metrics endpoint"
+labels: ["good first issue", "enhancement", "observability", "metrics"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## Add Prometheus Metrics Endpoint
+
+        **Difficulty:** Easy-Medium | **Estimated Time:** 4-6 hours
+
+        ### Context
+        The engine exposes `/health/details` with basic metrics. A Prometheus `/metrics` endpoint would enable:
+        - Standard monitoring integration
+        - Grafana dashboards
+        - Alerting on queue depth, latency, errors
+
+        ### Tasks
+        - [ ] Add `promhttp` handler to HTTP mux in `cmd/executor/main.go`
+        - [ ] Define metrics in `internal/api/metrics.go` (new file)
+        - [ ] Instrument key operations:
+          - [ ] HTTP request duration (histogram)
+          - [ ] Queue depth (gauge)
+          - [ ] Active executions (gauge)
+          - [ ] Cache hits/misses (counter)
+          - [ ] Compilation duration (histogram)
+          - [ ] Execution duration (histogram)
+          - [ ] Error counts by type (counter)
+        - [ ] Add `/metrics` route (public or authenticated)
+        - [ ] Update README with metrics documentation
+
+        ### Suggested Metrics
+
+        ```go
+        var (
+            httpRequestsTotal = prometheus.NewCounterVec(
+                prometheus.CounterOpts{Name: "grovix_http_requests_total"},
+                []string{"method", "path", "status"},
+            )
+            httpRequestDuration = prometheus.NewHistogramVec(
+                prometheus.HistogramOpts{Name: "grovix_http_request_duration_seconds"},
+                []string{"method", "path"},
+            )
+            queueDepth = prometheus.NewGauge(
+                prometheus.GaugeOpts{Name: "grovix_queue_depth"},
+            )
+            activeExecutions = prometheus.NewGauge(
+                prometheus.GaugeOpts{Name: "grovix_active_executions"},
+            )
+            cacheHits = prometheus.NewCounter(
+                prometheus.CounterOpts{Name: "grovix_cache_hits_total"},
+            )
+            cacheMisses = prometheus.NewCounter(
+                prometheus.CounterOpts{Name: "grovix_cache_misses_total"},
+            )
+            executionDuration = prometheus.NewHistogram(
+                prometheus.HistogramOpts{Name: "grovix_execution_duration_seconds"},
+            )
+        )
+        ```
+
+        ### Acceptance Criteria
+        - [ ] `/metrics` endpoint returns Prometheus format
+        - [ ] Key metrics exported (see above)
+        - [ ] Metrics update in real-time
+        - [ ] No performance regression
+        - [ ] Tests pass
+
+        ### Resources
+        - [promhttp documentation](https://github.com/prometheus/client_golang/tree/main/prometheus/promhttp)
+        - [Current health endpoint](internal/api/server.go:195)

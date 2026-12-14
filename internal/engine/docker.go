@@ -9,7 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
- "log"
+	"log"
 	"os/exec"
 	"strings"
 	"time"
@@ -68,7 +68,9 @@ func (e *Engine) Toolchains(ctx context.Context) (map[string]any, error) {
 }
 func (e *Engine) Execute(ctx context.Context, req Request) (Response, error) {
 	image, err := e.imageID(ctx)
-	if err != nil { return Response{}, err }
+	if err != nil {
+		return Response{}, err
+	}
 	var files map[string][]byte
 	var cacheHit *bool
 	switch req.Language {
@@ -77,7 +79,9 @@ func (e *Engine) Execute(ctx context.Context, req Request) (Response, error) {
 		result, hit, err := e.cache.get(ctx, key, func() (Outcome, error) {
 			return e.sandbox(ctx, image, Job{Language: req.Language, Source: req.SourceCode, Compile: true, TimeoutMs: compileTimeout, OutputBytes: 128 << 10}, false)
 		})
-		if err != nil { return Response{}, err }
+		if err != nil {
+			return Response{}, err
+		}
 		cacheHit = &hit
 		if result.Result.CompileError != "" {
 			return Response{Result: Result{CompileError: result.Result.CompileError, CacheHit: cacheHit}}, nil
@@ -94,21 +98,25 @@ func (e *Engine) Execute(ctx context.Context, req Request) (Response, error) {
 		return result.Result, err
 	}
 	if req.Stdins == nil {
-		result, err := run(ctx, req.Stdin, 2 << 20)
+		result, err := run(ctx, req.Stdin, 2<<20)
 		return Response{Result: result}, err
 	}
 	batch, cancel := context.WithTimeout(ctx, batchBudget)
 	defer cancel()
 	results := make([]Result, 0, len(req.Stdins))
 	for _, input := range req.Stdins {
-		if err := ctx.Err(); err != nil { return Response{}, err }
+		if err := ctx.Err(); err != nil {
+			return Response{}, err
+		}
 		if batch.Err() != nil {
 			results = append(results, Result{TimedOut: true, CacheHit: cacheHit})
 			continue
 		}
-		result, err := run(batch, input, 128 << 10)
+		result, err := run(batch, input, 128<<10)
 		if err != nil {
-			if batch.Err() == nil || ctx.Err() != nil { return Response{}, err }
+			if batch.Err() == nil || ctx.Err() != nil {
+				return Response{}, err
+			}
 			result = Result{TimedOut: true, CacheHit: cacheHit}
 		}
 		results = append(results, result)
@@ -117,26 +125,30 @@ func (e *Engine) Execute(ctx context.Context, req Request) (Response, error) {
 }
 
 type limitedBuffer struct {
-	buffer bytes.Buffer
+	buffer    bytes.Buffer
 	remaining int
 }
 
-func (b *limitedBuffer) Write(p []byte) (int,error) {
+func (b *limitedBuffer) Write(p []byte) (int, error) {
 	size := len(p)
 	if len(p) > b.remaining {
 		p = p[:b.remaining]
 	}
 	b.remaining -= len(p)
 	_, _ = b.buffer.Write(p)
-	return size,nil
+	return size, nil
 }
 
 func (e *Engine) sandbox(ctx context.Context, image string, job Job, probe bool) (Outcome, error) {
 	var nonce [16]byte
-	if _, err := rand.Read(nonce[:]); err != nil { return Outcome{}, err }
+	if _, err := rand.Read(nonce[:]); err != nil {
+		return Outcome{}, err
+	}
 	name := "grovix-executor-" + hex.EncodeToString(nonce[:])
 	payload, err := json.Marshal(job)
-	if err != nil { return Outcome{}, err }
+	if err != nil {
+		return Outcome{}, err
+	}
 	args := []string{"create", "--rm", "--name", name, "--pull", "never", "--interactive",
 		"--label", "org.grovix.role=sandbox", "--network", "none", "--read-only", "--security-opt", "no-new-privileges",
 		"--cap-drop", "ALL", "--cap-add", "SETUID", "--cap-add", "SETGID", "--cap-add", "KILL",
@@ -144,7 +156,9 @@ func (e *Engine) sandbox(ctx context.Context, image string, job Job, probe bool)
 		"--tmpfs", "/work:rw,exec,nosuid,nodev,size=64m,mode=1777",
 		"--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=32m,mode=1777",
 		"--log-driver", "none", image}
-	if probe { args = append(args, "probe") }
+	if probe {
+		args = append(args, "probe")
+	}
 	defer func() {
 		cleanup, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
@@ -161,7 +175,7 @@ func (e *Engine) sandbox(ctx context.Context, image string, job Job, probe bool)
 	if createErr != nil {
 		return Outcome{}, fmt.Errorf("create sandbox: %w", createErr)
 	}
-	run, cancel := context.WithTimeout(ctx, time.Duration(job.TimeoutMs)*time.Millisecond + 10*time.Second)
+	run, cancel := context.WithTimeout(ctx, time.Duration(job.TimeoutMs)*time.Millisecond+10*time.Second)
 	defer cancel()
 	cmd := exec.CommandContext(run, "docker", "start", "--attach", "--interactive", name)
 	cmd.WaitDelay = time.Second
@@ -169,19 +183,18 @@ func (e *Engine) sandbox(ctx context.Context, image string, job Job, probe bool)
 	output := &limitedBuffer{remaining: 32 << 20}
 	cmd.Stdout = output
 	if err := cmd.Run(); err != nil {
-		if run.Err() != nil { return Outcome{}, run.Err() }
+		if run.Err() != nil {
+			return Outcome{}, run.Err()
+		}
 		return Outcome{}, fmt.Errorf("run sandbox: %w", err)
 	}
-	
+
 	var outcome Outcome
 	if err := json.Unmarshal(output.buffer.Bytes(), &outcome); err != nil {
 		return Outcome{}, fmt.Errorf("invalid sandbox result: %w", err)
 	}
-	if outcome.Error != "" { return Outcome{}, errors.New(outcome.Error) }
-	return outcome,nil
+	if outcome.Error != "" {
+		return Outcome{}, errors.New(outcome.Error)
+	}
+	return outcome, nil
 }
-
-
-
-
-
