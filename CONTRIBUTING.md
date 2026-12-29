@@ -1,4 +1,4 @@
-# Contributing to Grovix Execution Engine
+# Contributing to Go Execution Engine
 
 Thank you for your interest in contributing! This document provides guidelines for contributing to the project.
 
@@ -30,11 +30,11 @@ This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.
 
 ```bash
 # 1. Fork and clone the repository
-git clone https://github.com/YOUR_USERNAME/GO-Engine.git
-cd GO-Engine
+git clone https://github.com/YOUR_USERNAME/go-execution-engine.git
+cd go-execution-engine
 
 # 2. Build the sandbox image
-docker build -t grovix-runner:local .
+docker build -t go-executor:local .
 
 # 3. Run tests to verify setup
 go test ./...
@@ -188,7 +188,7 @@ Add test cases to `cmd/replay/fixtures.json`:
     "name": "python-basic-arithmetic",
     "request": "{\"language\":\"python\",\"sourceCode\":\"print(int(input())*2)\",\"stdins\":[\"4\\n\",\"7\\n\"],\"timeoutMs\":5000}"
   }
-]
+ ]
 ```
 
 ## Issue Templates
@@ -246,10 +246,9 @@ Add test cases to `cmd/replay/fixtures.json`:
 
 ## Getting Help
 
-- **Questions:** Open a [Discussion](https://github.com/grovix/engine/discussions)
-- **Bugs:** File an [Issue](https://github.com/grovix/engine/issues/new/choose)
+- **Questions:** Open a [Discussion](https://github.com/varadisthedev/go-execution-engine/discussions)
+- **Bugs:** File an [Issue](https://github.com/varadisthedev/go-execution-engine/issues/new/choose)
 - **Security:** See [SECURITY.md](SECURITY.md)
-- **Chat:** Join our [Discord](https://discord.gg/grovix)
 
 ## Recognition
 

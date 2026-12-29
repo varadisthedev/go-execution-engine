@@ -15,7 +15,7 @@ import (
 	"sync/atomic"
 	"time"
 
-	"grovix/engine/internal/engine"
+	"github.com/varadisthedev/go-execution-engine/internal/engine"
 )
 
 const maxBodyBytes = 256 * 1024
@@ -76,6 +76,10 @@ func New(config Config, executor Executor) http.Handler {
 		started: time.Now(),
 	}
 	mux := http.NewServeMux()
+	mux.HandleFunc("GET /{$}", serveDocsFile("index.html", "text/html; charset=utf-8"))
+	mux.HandleFunc("GET /docs", serveDocsFile("swagger.html", "text/html; charset=utf-8"))
+	mux.HandleFunc("GET /docs/swagger.js", serveDocsFile("swagger.js", "application/javascript; charset=utf-8"))
+	mux.HandleFunc("GET /openapi.json", serveDocsFile("openapi.json", "application/json; charset=utf-8"))
 	mux.HandleFunc("POST /execute", s.auth(s.execute))
 	mux.HandleFunc("GET /health", s.health)
 	mux.HandleFunc("GET /health/details", s.auth(s.healthDetails))

@@ -35,27 +35,27 @@ body:
         ```go
         var (
             httpRequestsTotal = prometheus.NewCounterVec(
-                prometheus.CounterOpts{Name: "grovix_http_requests_total"},
+                prometheus.CounterOpts{Name: "exec_http_requests_total"},
                 []string{"method", "path", "status"},
             )
             httpRequestDuration = prometheus.NewHistogramVec(
-                prometheus.HistogramOpts{Name: "grovix_http_request_duration_seconds"},
+                prometheus.HistogramOpts{Name: "exec_http_request_duration_seconds"},
                 []string{"method", "path"},
             )
             queueDepth = prometheus.NewGauge(
-                prometheus.GaugeOpts{Name: "grovix_queue_depth"},
+                prometheus.GaugeOpts{Name: "exec_queue_depth"},
             )
             activeExecutions = prometheus.NewGauge(
-                prometheus.GaugeOpts{Name: "grovix_active_executions"},
+                prometheus.GaugeOpts{Name: "exec_active_executions"},
             )
             cacheHits = prometheus.NewCounter(
-                prometheus.CounterOpts{Name: "grovix_cache_hits_total"},
+                prometheus.CounterOpts{Name: "exec_cache_hits_total"},
             )
             cacheMisses = prometheus.NewCounter(
-                prometheus.CounterOpts{Name: "grovix_cache_misses_total"},
+                prometheus.CounterOpts{Name: "exec_cache_misses_total"},
             )
             executionDuration = prometheus.NewHistogram(
-                prometheus.HistogramOpts{Name: "grovix_execution_duration_seconds"},
+                prometheus.HistogramOpts{Name: "exec_execution_duration_seconds"},
             )
         )
         ```

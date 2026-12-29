@@ -60,7 +60,7 @@ representative at an online or offline event.
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
 reported to the community leaders responsible for enforcement at
-conduct@grovix.dev. All complaints will be reviewed and investigated promptly
+conduct@varad.dev. All complaints will be reviewed and investigated promptly
 and fairly.
 
 All community leaders are obligated to respect the privacy and security of the
@@ -123,4 +123,4 @@ version 2.1, available at
 
 ---
 
-For questions or reports, contact: **conduct@grovix.dev**
+For questions or reports, contact: **conduct@varad.dev**

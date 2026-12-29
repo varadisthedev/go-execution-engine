@@ -144,13 +144,13 @@ func (e *Engine) sandbox(ctx context.Context, image string, job Job, probe bool)
 	if _, err := rand.Read(nonce[:]); err != nil {
 		return Outcome{}, err
 	}
-	name := "grovix-executor-" + hex.EncodeToString(nonce[:])
+	name := "go-executor-" + hex.EncodeToString(nonce[:])
 	payload, err := json.Marshal(job)
 	if err != nil {
 		return Outcome{}, err
 	}
 	args := []string{"create", "--rm", "--name", name, "--pull", "never", "--interactive",
-		"--label", "org.grovix.role=sandbox", "--network", "none", "--read-only", "--security-opt", "no-new-privileges",
+		"--label", "org.go-executor.role=sandbox", "--network", "none", "--read-only", "--security-opt", "no-new-privileges",
 		"--cap-drop", "ALL", "--cap-add", "SETUID", "--cap-add", "SETGID", "--cap-add", "KILL",
 		"--pids-limit", "64", "--cpus", "1", "--memory", "512m", "--memory-swap", "512m",
 		"--tmpfs", "/work:rw,exec,nosuid,nodev,size=64m,mode=1777",

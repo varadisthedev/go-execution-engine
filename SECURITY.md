@@ -11,7 +11,7 @@
 
 **Please do not report security vulnerabilities through public GitHub issues.**
 
-Instead, please report them via email to **security@grovix.dev**.
+Instead, please report them via email to **security@varad.dev**.
 
 You should receive a response within 48 hours. If for some reason you do not, please follow up via email to ensure we received your original message.
 
@@ -25,7 +25,7 @@ Please include the following information:
 
 ## Security Architecture
 
-The Grovix Execution Engine is designed with defense-in-depth:
+The Go Execution Engine is designed with defense-in-depth:
 
 ### Sandbox Isolation
 - **No network access** - Containers run with `--network=none`
@@ -89,12 +89,12 @@ We aim to patch critical vulnerabilities within 2 weeks of confirmation.
 
 ## Security Contacts
 
-- **Security Email**: security@grovix.dev
+- **Security Email**: security@varad.dev
 - **PGP Key**: Available on request
 
 ## Bug Bounty
 
-We do not currently offer a formal bug bounty program, but we acknowledge security researchers in our [Hall of Fame](https://github.com/grovix/engine/security/advisories) and release notes.
+We do not currently offer a formal bug bounty program, but we acknowledge security researchers in our [Hall of Fame](https://github.com/varadisthedev/go-execution-engine/security/advisories) and release notes.
 
 ---
 

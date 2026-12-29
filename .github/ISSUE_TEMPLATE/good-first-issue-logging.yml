@@ -34,7 +34,7 @@ body:
         ### Example Migration
         ```go
         // Before
-        log.Printf("Grovix engine listening on %s", server.Addr)
+        log.Printf("Engine listening on %s", server.Addr)
 
         // After (slog)
         slog.Info("server started", "addr", server.Addr, "version", version)

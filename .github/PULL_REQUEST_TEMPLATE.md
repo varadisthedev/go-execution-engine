@@ -31,7 +31,7 @@ Fixes #
 <!-- Describe how you tested these changes -->
 
 - [ ] Unit tests pass (`go test ./...`)
-- [ ] Integration tests pass (`TEST_SANDBOX_IMAGE=grovix-runner:local go test -count=1 ./integration/...`)
+- [ ] Integration tests pass (`TEST_SANDBOX_IMAGE=go-executor:local go test -count=1 ./integration/...`)
 - [ ] Replay self-test passes
 - [ ] Manual testing performed (describe below)
 

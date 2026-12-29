@@ -21,7 +21,7 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.23'
+          go-version-file: go.mod
           cache: true
 
       - name: Download dependencies
@@ -69,14 +69,24 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: .
-          tags: grovix-runner:test
+          tags: go-executor:test
           load: true
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Test runner probe
-        run: |
-          docker run --rm grovix-runner:test probe | jq .
+        run: docker run --rm go-executor:test probe | jq -e .
+
+      - name: Save runner image
+        run: docker save go-executor:test -o /tmp/go-executor.tar
+
+      - name: Upload runner image
+        uses: actions/upload-artifact@v4
+        with:
+          name: sandbox-runner
+          path: /tmp/go-executor.tar
+          compression-level: 0
+          retention-days: 1
 
   integration-test:
     name: Integration Tests
@@ -90,18 +100,21 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.23'
+          go-version-file: go.mod
           cache: true
 
-      - name: Load runner image
-        run: docker load -i /tmp/grovix-runner.tar || true
+      - name: Download runner image
+        uses: actions/download-artifact@v4
+        with:
+          name: sandbox-runner
+          path: /tmp
 
-      - name: Save runner image for reuse
-        run: docker save grovix-runner:test -o /tmp/grovix-runner.tar
+      - name: Load runner image
+        run: docker load -i /tmp/go-executor.tar
 
       - name: Run integration tests
         env:
-          TEST_SANDBOX_IMAGE: grovix-runner:test
+          TEST_SANDBOX_IMAGE: go-executor:test
         run: go test -count=1 -timeout 5m ./integration/...
 
   replay-test:
@@ -116,27 +129,37 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
-          go-version: '1.23'
+          go-version-file: go.mod
           cache: true
 
-      - name: Start engine
-        env:
-          EXECUTION_SERVICE_API_KEY: test-key
-          SANDBOX_IMAGE: grovix-runner:test
-        run: |
-          go run ./cmd/executor &
-          sleep 5
-          curl -f http://localhost:3000/health
+      - name: Download runner image
+        uses: actions/download-artifact@v4
+        with:
+          name: sandbox-runner
+          path: /tmp
+
+      - name: Load runner image
+        run: docker load -i /tmp/go-executor.tar
 
       - name: Run replay against self
         env:
           EXECUTION_SERVICE_API_KEY: test-key
+          SANDBOX_IMAGE: go-executor:test
         run: |
-          go run ./cmd/replay \
-            -url http://localhost:3000 \
-            -repeat 3 \
-            -concurrency 5 \
-            -timeout 2m
+          go build -o /tmp/go-executor ./cmd/executor
+          /tmp/go-executor &
+          engine_pid=$!
+          trap 'kill "$engine_pid" 2>/dev/null || true' EXIT
+          for attempt in {1..20}; do
+            if curl -fsS http://127.0.0.1:3000/health > /dev/null; then
+              break
+            fi
+            kill -0 "$engine_pid"
+            sleep 1
+          done
+          curl -fsS -H "X-Internal-Api-Key: $EXECUTION_SERVICE_API_KEY" \
+            http://127.0.0.1:3000/health/details > /dev/null
+          go run ./cmd/replay -url http://127.0.0.1:3000 -repeat 3 -concurrency 5 -timeout 2m
 
   release:
     name: Release
@@ -179,3 +202,160 @@ jobs:
         uses: softprops/action-gh-release@v1
         with:
           generate_release_notes: true
+  build-queue:
+    name: Build Queue Gateway Image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Typecheck & build queue gateway
+        working-directory: queue
+        run: |
+          npm install --no-audit --no-fund
+          npm run typecheck
+          npm run build
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build queue gateway image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: Dockerfile.queue
+          tags: grovix-queue:test
+          load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Save queue image
+        run: docker save grovix-queue:test -o /tmp/go-queue.tar
+
+      - name: Upload queue image
+        uses: actions/upload-artifact@v4
+        with:
+          name: queue-image
+          path: /tmp/go-queue.tar
+          compression-level: 0
+          retention-days: 1
+
+  deploy-aws:
+    name: Deploy main to AWS
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [lint-and-test, build-runner, build-queue, integration-test, replay-test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: compiler-ec2-production
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      DEPLOY_ROLE_ARN: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+      INSTANCE_ID: ${{ vars.AWS_EC2_INSTANCE_ID }}
+      DEPLOY_BUCKET: ${{ vars.AWS_DEPLOY_BUCKET }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: sandbox-runner
+          path: /tmp
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: queue-image
+          path: /tmp
+
+      - name: Package Linux binary, runner, and queue gateway
+        run: |
+          mkdir -p /tmp/compiler-release
+          GOOS=linux GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -o /tmp/compiler-release/executor ./cmd/executor
+          mv /tmp/go-executor.tar /tmp/compiler-release/runner.tar
+          mv /tmp/go-queue.tar /tmp/compiler-release/queue.tar
+          cp deploy/install-release.sh /tmp/compiler-release/install-release.sh
+          tar -C /tmp/compiler-release -czf /tmp/compiler-release.tar.gz executor runner.tar queue.tar install-release.sh
+
+      - name: Check AWS settings
+        run: |
+          : "${AWS_REGION:?Set AWS_REGION in GitHub Actions variables}"
+          : "${DEPLOY_ROLE_ARN:?Set AWS_DEPLOY_ROLE_ARN in GitHub Actions variables}"
+          : "${INSTANCE_ID:?Set AWS_EC2_INSTANCE_ID in GitHub Actions variables}"
+          : "${DEPLOY_BUCKET:?Set AWS_DEPLOY_BUCKET in GitHub Actions variables}"
+          [[ "$AWS_REGION" =~ ^[a-z]{2}(-[a-z0-9]+)+-[0-9]+$ ]]
+          [[ "$INSTANCE_ID" =~ ^i-[a-f0-9]+$ ]]
+          [[ "$DEPLOY_BUCKET" =~ ^[a-z0-9][a-z0-9.-]+[a-z0-9]$ ]]
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region: ${{ vars.AWS_REGION }}
+          role-to-assume: ${{ vars.AWS_DEPLOY_ROLE_ARN }}
+
+      - name: Upload and deploy the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$current" != "$GITHUB_SHA" ]]; then
+            echo "Skipping deployment because main has advanced."
+            exit 0
+          fi
+
+          bundle="s3://$DEPLOY_BUCKET/compiler-releases/$GITHUB_SHA/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT.tar.gz"
+          digest=$(sha256sum /tmp/compiler-release.tar.gz | cut -d ' ' -f 1)
+          aws s3 cp /tmp/compiler-release.tar.gz "$bundle" --only-show-errors
+
+          remote_script=$(cat <<'REMOTE'
+          set -eu
+          export AWS_DEFAULT_REGION=__REGION__
+          tmp=$(mktemp -d)
+          trap 'rm -rf -- "$tmp"' EXIT
+          aws s3 cp '__BUNDLE__' "$tmp/release.tar.gz" --only-show-errors
+          printf '%s  %s\n' '__DIGEST__' "$tmp/release.tar.gz" | sha256sum -c -
+          tar -xzf "$tmp/release.tar.gz" -C "$tmp"
+          bash "$tmp/install-release.sh" "$tmp" '__REVISION__'
+          REMOTE
+          )
+          remote_script=${remote_script//__REGION__/$AWS_REGION}
+          remote_script=${remote_script//__BUNDLE__/$bundle}
+          remote_script=${remote_script//__DIGEST__/$digest}
+          remote_script=${remote_script//__REVISION__/$GITHUB_SHA}
+          parameters=$(jq -n --arg script "$remote_script" '{commands: [$script], executionTimeout: ["600"]}')
+          command_id=$(aws ssm send-command \
+            --document-name AWS-RunShellScript \
+            --instance-ids "$INSTANCE_ID" \
+            --parameters "$parameters" \
+            --timeout-seconds 60 \
+            --query Command.CommandId \
+            --output text)
+
+          for poll in {1..90}; do
+            if ! invocation=$(aws ssm get-command-invocation --command-id "$command_id" --instance-id "$INSTANCE_ID" --output json 2>&1); then
+              case "$invocation" in
+                *InvocationDoesNotExist*) sleep 8; continue ;;
+                *) printf '%s\n' "$invocation" >&2; exit 1 ;;
+              esac
+            fi
+            status=$(jq -r .Status <<< "$invocation")
+            case "$status" in
+              Success) jq -r .StandardOutputContent <<< "$invocation"; exit 0 ;;
+              Pending|InProgress|Delayed|Cancelling) sleep 8 ;;
+              *) jq -r '.StatusDetails, .StandardOutputContent, .StandardErrorContent' <<< "$invocation" >&2; exit 1 ;;
+            esac
+          done
+          echo "SSM command $command_id did not finish before the workflow stopped waiting." >&2
+          exit 1

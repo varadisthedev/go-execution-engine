@@ -16,7 +16,7 @@ import (
 	"syscall"
 	"time"
 
-	"grovix/engine/internal/engine"
+	"github.com/varadisthedev/go-execution-engine/internal/engine"
 )
 
 const artifactLimit = 12 << 20

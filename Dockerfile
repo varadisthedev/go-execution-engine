@@ -9,5 +9,5 @@ FROM debian:bookworm-slim
 RUN apt-get update \
     && apt-get install -y --no-install-recommends gcc g++ openjdk-17-jdk-headless python3 nodejs \
     && rm -rf /var/lib/apt/lists/*
-COPY --from=build /out/runner /usr/local/bin/grovix-runner
-ENTRYPOINT ["/usr/local/bin/grovix-runner"]
+COPY --from=build /out/runner /usr/local/bin/go-executor
+ENTRYPOINT ["/usr/local/bin/go-executor"]

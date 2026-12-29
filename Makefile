@@ -2,7 +2,7 @@
 
 # Default target
 help:
-	@echo "Grovix Execution Engine - Development Commands"
+	@echo "Go Execution Engine - Development Commands"
 	@echo ""
 	@echo "Build:"
 	@echo "  build           Build the executor binary"
@@ -30,7 +30,7 @@ build:
 
 # Build the runner Docker image
 docker-build:
-	docker build -t grovix-runner:local .
+	docker build -t go-executor:local .
 
 # Run unit tests
 test:
@@ -39,7 +39,7 @@ test:
 # Run integration tests (requires docker-build first)
 integration-test:
 	@if [ -z "$(TEST_SANDBOX_IMAGE)" ]; then \
-		echo "Set TEST_SANDBOX_IMAGE=grovix-runner:local"; \
+		echo "Set TEST_SANDBOX_IMAGE=go-executor:local"; \
 		exit 1; \
 	fi
 	go test -count=1 -timeout 5m ./integration/...
@@ -82,7 +82,7 @@ lint: fmt vet staticcheck vuln-check
 # Clean build artifacts
 clean:
 	rm -rf bin/
-	docker rmi grovix-runner:local 2>/dev/null || true
+	docker rmi go-executor:local 2>/dev/null || true
 
 # Full CI pipeline locally
 ci: lint test docker-build integration-test replay

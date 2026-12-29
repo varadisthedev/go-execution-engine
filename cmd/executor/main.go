@@ -12,8 +12,8 @@ import (
 	"syscall"
 	"time"
 
-	"grovix/engine/internal/api"
-	"grovix/engine/internal/engine"
+	"github.com/varadisthedev/go-execution-engine/internal/api"
+	"github.com/varadisthedev/go-execution-engine/internal/engine"
 )
 
 func setting(name, fallback string) string {
@@ -44,13 +44,13 @@ func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	executor := engine.New(setting("SANDBOX_IMAGE", "grovix-runner:local"))
+	executor := engine.New(setting("SANDBOX_IMAGE", "go-executor:local"))
 	server := &http.Server{
 		Addr: setting("LISTEN_ADDR", "127.0.0.1:"+setting("PORT", "3000")),
 		Handler: api.New(api.Config{
 			APIKey:           key,
-			MaxConcurrent:    number("MAX_CONCURRENT_EXECUTIONS", max(1, runtime.NumCPU()-1), 1),
-			MaxQueue:         number("MAX_QUEUE_SIZE", 16, 0),
+			MaxConcurrent:    number("MAX_CONCURRENT_EXECUTIONS", max(2, runtime.NumCPU()), 1),
+			MaxQueue:         number("MAX_QUEUE_SIZE", 64, 0),
 			MaxBatch:         number("MAX_BATCH_RUNS", 50, 1),
 			DefaultTimeoutMs: number("DEFAULT_TIMEOUT_MS", 5000, 1),
 			HardMaxTimeoutMs: number("HARD_MAX_TIMEOUT_MS", 15000, 1),
@@ -58,11 +58,12 @@ func main() {
 		}, executor),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       15 * time.Second,
+		WriteTimeout:      90 * time.Second,
 		IdleTimeout:       30 * time.Second,
 	}
 	done := make(chan error, 1)
 	go func() {
-		log.Printf("Grovix engine listening on %s", server.Addr)
+		log.Printf("Engine listening on %s", server.Addr)
 		done <- server.ListenAndServe()
 	}()
 

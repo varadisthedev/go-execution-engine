@@ -1,0 +1,107 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Code Execution Engine",
+    "version": "0.1.0",
+    "description": "Compile and execute code. The internal key belongs in server-side callers."
+  },
+  "paths": {
+    "/health": {
+      "get": {
+        "summary": "Check whether the HTTP service is up",
+        "responses": {
+          "200": { "description": "Service status, version, and uptime" }
+        }
+      }
+    },
+    "/health/details": {
+      "get": {
+        "summary": "Check sandbox readiness and queue status",
+        "security": [{ "InternalApiKey": [] }],
+        "responses": {
+          "200": { "description": "Sandbox ready, with toolchain and queue details" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "503": { "description": "Sandbox probe failed" }
+        }
+      }
+    },
+    "/execute": {
+      "post": {
+        "summary": "Execute source code with one input or a batch of inputs",
+        "security": [{ "InternalApiKey": [] }],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": { "$ref": "#/components/schemas/ExecutionRequest" },
+              "examples": {
+                "single": { "value": { "language": "python", "sourceCode": "print(input().upper())", "stdin": "hello\n" } },
+                "batch": { "value": { "language": "python", "sourceCode": "print(int(input()) * 2)", "stdins": ["4\n", "7\n"], "timeoutMs": 5000 } }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Single execution result, ordered batch results, or a single compilation error for either request form",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    { "$ref": "#/components/schemas/ExecutionResult" },
+                    {
+                      "type": "object",
+                      "required": ["results"],
+                      "properties": {
+                        "results": { "type": "array", "items": { "$ref": "#/components/schemas/ExecutionResult" } }
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "400": { "description": "Malformed request or unsupported language" },
+          "401": { "$ref": "#/components/responses/Unauthorized" },
+          "413": { "description": "Request body exceeds 256 KiB" },
+          "500": { "description": "Execution infrastructure failed" },
+          "503": { "description": "Execution queue is full" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "InternalApiKey": { "type": "apiKey", "in": "header", "name": "X-Internal-Api-Key" }
+    },
+    "responses": {
+      "Unauthorized": { "description": "Internal API key is missing or invalid" }
+    },
+    "schemas": {
+      "ExecutionRequest": {
+        "type": "object",
+        "required": ["language", "sourceCode"],
+        "properties": {
+          "language": { "type": "string", "enum": ["c", "cpp", "java", "python", "javascript"] },
+          "sourceCode": { "type": "string", "minLength": 1 },
+          "stdin": { "type": "string", "description": "Input for a single run. Ignored when stdins is supplied." },
+          "stdins": { "type": "array", "minItems": 1, "items": { "type": "string" }, "description": "Inputs for a batch. Maximum batch size is configured on the server, 50 by default." },
+          "timeoutMs": { "type": ["number", "string"], "description": "Per-run timeout in milliseconds. The server applies its default when omitted and caps the value at its configured maximum." }
+        }
+      },
+      "ExecutionResult": {
+        "type": "object",
+        "required": ["stdout", "stderr", "exitCode", "timedOut", "runtimeMs"],
+        "properties": {
+          "stdout": { "type": "string" },
+          "stderr": { "type": "string" },
+          "exitCode": { "type": ["integer", "null"] },
+          "timedOut": { "type": "boolean" },
+          "runtimeMs": { "type": "integer" },
+          "compileError": { "type": "string" },
+          "cacheHit": { "type": "boolean" }
+        }
+      }
+    }
+  }
+}

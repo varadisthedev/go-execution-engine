@@ -74,7 +74,7 @@ body:
         - OS: Ubuntu 22.04 / Windows 11 / macOS
         - Go version: `go version`
         - Docker version: `docker --version`
-        - Sandbox image: `grovix-runner:local` or custom
+        - Sandbox image: `go-executor:local` or custom
     validations:
       required: true
 
@@ -86,7 +86,7 @@ body:
       render: shell
       placeholder: |
         $ go run ./cmd/executor
-        2024/01/15 10:30:00 Grovix engine listening on 127.0.0.1:3000
+        2024/01/15 10:30:00 Engine listening on 127.0.0.1:3000
         ERROR: ...
 
   - type: checkboxes

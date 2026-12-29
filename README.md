@@ -1,16 +1,16 @@
-# Grovix Execution Engine
+# Go Execution Engine
 
 [![Go Version](https://img.shields.io/badge/Go-1.23+-00ADD8?logo=go)](https://golang.org)
 [![Docker](https://img.shields.io/badge/Docker-required-2496ED?logo=docker)](https://docker.com)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/grovix/engine/actions)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen)](https://github.com/varadisthedev/go-execution-engine/actions)
 [![Contributions Welcome](https://img.shields.io/badge/contributions-welcome-orange.svg)](CONTRIBUTING.md)
 
 A high-performance, secure code execution engine for online judges, learning platforms, and competitive programming systems. Built with Go and Docker, designed for **safety**, **speed**, and **scalability**.
 
 ## Overview
 
-The Grovix Execution Engine accepts code execution requests via HTTP, compiles and runs them in isolated Docker sandboxes, and returns structured results. It powers the Grovix LMS platform's code evaluation pipeline.
+The Go Execution Engine accepts code execution requests via HTTP, compiles and runs them in isolated Docker sandboxes, and returns structured results. It powers code evaluation pipelines for learning platforms.
 
 ```mermaid
 flowchart TB
@@ -110,7 +110,7 @@ sequenceDiagram
 
 ```powershell
 # 1. Build the sandbox image
-docker build -t grovix-runner:local .
+docker build -t go-executor:local .
 
 # 2. Set required environment variable
 $env:EXECUTION_SERVICE_API_KEY = "local-development-key"
@@ -142,7 +142,17 @@ Invoke-RestMethod http://127.0.0.1:3000/execute -Method Post -Headers $headers -
 }
 ```
 
+## AWS deployment
+
+See the [EC2 deployment setup](deploy/README.md) for the GitHub variables and AWS permissions.
+
 ## API Reference
+
+The engine serves a welcome page at `/`, read-only Swagger UI at `/docs`,
+and the OpenAPI document at `/openapi.json`. Swagger UI loads pinned assets
+from jsDelivr. These routes are available wherever the engine is reachable.
+`/execute` and `/health/details` require the internal API key.
+
 
 ### POST `/execute`
 
@@ -249,7 +259,7 @@ Authenticated readiness probe with diagnostics.
 | `EXECUTION_SERVICE_API_KEY` | *required* | Shared secret for API authentication |
 | `LISTEN_ADDR` | `127.0.0.1:3000` | HTTP server address |
 | `PORT` | `3000` | Port override for `LISTEN_ADDR` |
-| `SANDBOX_IMAGE` | `grovix-runner:local` | Docker image for runner containers |
+| `SANDBOX_IMAGE` | `go-executor:local` | Docker image for runner containers |
 | `MAX_CONCURRENT_EXECUTIONS` | CPU-1 (min 1) | Max parallel executions |
 | `MAX_QUEUE_SIZE` | `16` | Max queued requests (0 = unlimited) |
 | `MAX_BATCH_RUNS` | `50` | Max cases per batch request |
@@ -266,7 +276,7 @@ graph TD
 
     subgraph Container["🐳 Sandbox Container"]
         direction TB
-        Runner[grovix-runner<br/>UID 65534 / nobody]
+        Runner[go-executor<br/>UID 65534 / nobody]
         WorkDir[/work<br/>tmpfs 64MB, exec, nosuid]
         TmpDir[/tmp<br/>tmpfs 32MB, noexec]
     end
@@ -297,7 +307,7 @@ graph TD
 go test ./...
 
 # Integration tests (requires Docker + built image)
-export TEST_SANDBOX_IMAGE=grovix-runner:local
+export TEST_SANDBOX_IMAGE=go-executor:local
 go test -count=1 ./integration/...
 
 # Benchmark replay against baseline
@@ -339,5 +349,5 @@ MIT License - see [LICENSE](LICENSE) for details.
 ---
 
 <div align="center">
-  <sub>Built with ❤️ by the Grovix team</sub>
+  <sub>Built with ❤️ by varadisthedev</sub>
 </div>
