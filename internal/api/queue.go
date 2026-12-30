@@ -7,7 +7,7 @@ import (
 	"sync"
 )
 
-var errBusy = errors.New("Server busy, try again shortly")
+var errBusy = errors.New("server busy, try again shortly")
 
 type queueStats struct {
 	Active        int    `json:"active"`
